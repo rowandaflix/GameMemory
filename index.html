@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Memory - Cocokkan Gambar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #5a67d8;
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: #edf2f7;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #5a67d8;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #5a67d8;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4c51bf;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(90, 103, 216, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: #48bb78;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #38a169;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-danger {
+            background-color: #f56565;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #e53e3e;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        @media (min-width: 992px) {
+            .game-board {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+        
+        .card {
+            aspect-ratio: 1/1;
+            background-color: #5a67d8;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched {
+            transform: rotateY(180deg);
+            cursor: default;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .card-front {
+            background-color: #e2e8f0;
+            transform: rotateY(180deg);
+            overflow: hidden;
+        }
+        
+        .card-front img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #5a67d8, #805ad5);
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        
+        .message.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .message-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .message.active .message-content {
+            transform: scale(1);
+        }
+        
+        .message h2 {
+            color: #5a67d8;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .message p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #4a5568;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 20px;
+            background-color: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .difficulty-btn.active {
+            background-color: #5a67d8;
+            color: white;
+        }
+        
+        .instructions {
+            background-color: #edf2f7;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        
+        .instructions h3 {
+            color: #5a67d8;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            color: #4a5568;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain"></i> Game Memory</h1>
+            <p class="subtitle">Cocokkan gambar yang sama untuk memenangkan permainan!</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">Waktu</div>
+                <div class="info-value" id="timer">00:00</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Gerakan</div>
+                <div class="info-value" id="moves">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Pasangan</div>
+                <div class="info-value" id="matches">0 / 8</div>
+            </div>
+        </div>
+        
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" data-level="easy">Mudah (4x4)</button>
+            <button class="difficulty-btn" data-level="medium">Sedang (4x5)</button>
+            <button class="difficulty-btn" data-level="hard">Sulit (6x6)</button>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-primary" id="start-btn">
+                <i class="fas fa-play"></i> Mulai Permainan
+            </button>
+            <button class="btn-secondary" id="restart-btn">
+                <i class="fas fa-redo"></i> Mulai Ulang
+            </button>
+            <button class="btn-danger" id="reset-btn">
+                <i class="fas fa-history"></i> Reset Game
+            </button>
+        </div>
+        
+        <div class="game-board" id="game-board"></div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Cara Bermain</h3>
+            <ul>
+                <li>Klik kartu untuk membaliknya dan melihat gambar di belakangnya</li>
+                <li>Cari pasangan gambar yang sama dengan membalik dua kartu per giliran</li>
+                <li>Jika kartu cocok, kartu akan tetap terbuka. Jika tidak, kartu akan ditutup kembali</li>
+                <li>Selesaikan permainan dengan menemukan semua pasangan gambar dalam waktu sesingkat mungkin dengan gerakan sesedikit mungkin</li>
+                <li>Gunakan tombol "Mulai Permainan" untuk memulai, "Mulai Ulang" untuk mengulang level, dan "Reset Game" untuk mengembalikan semua ke awal</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="message" id="win-message">
+        <div class="message-content">
+            <h2><i class="fas fa-trophy"></i> Selamat!</h2>
+            <p>Anda berhasil menyelesaikan permainan!</p>
+            <p id="final-stats"></p>
+            <button class="btn-primary" id="play-again-btn">
+                <i class="fas fa-play"></i> Main Lagi
+            </button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Game Memory - Cocokkan Gambar &copy; 2023 | Dibuat dengan HTML, CSS, dan JavaScript</p>
+    </footer>
+
+    <script>
+        // Konfigurasi game
+        const gameConfig = {
+            easy: { rows: 4, cols: 4, totalPairs: 8 },
+            medium: { rows: 4, cols: 5, totalPairs: 10 },
+            hard: { rows: 6, cols: 6, totalPairs: 18 }
+        };
+        
+        // Gambar yang akan digunakan (emojis sebagai placeholder)
+        const imageSets = {
+            animals: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦'],
+            fruits: ['🍎', '🍌', '🍒', '🍇', '🍉', '🍊', '🍓', '🍑', '🍍', '🥭', '🥥', '🥝', '🍅', '🍆', '🥑', '🌽', '🥦', '🥬'],
+            objects: ['⭐', '❤️', '🔑', '📱', '💡', '🔒', '🎈', '🎁', '📚', '✏️', '🎵', '🎮', '🏀', '⚽', '🎲', '🧩', '🎯', '🎨']
+        };
+        
+        // Variabel game
+        let gameState = {
+            difficulty: 'easy',
+            cards: [],
+            flippedCards: [],
+            matchedPairs: 0,
+            moves: 0,
+            gameStarted: false,
+            gameCompleted: false,
+            timer: 0,
+            timerInterval: null,
+            currentImageSet: 'animals'
+        };
+        
+        // Elemen DOM
+        const gameBoard = document.getElementById('game-board');
+        const timerElement = document.getElementById('timer');
+        const movesElement = document.getElementById('moves');
+        const matchesElement = document.getElementById('matches');
+        const startButton = document.getElementById('start-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const resetButton = document.getElementById('reset-btn');
+        const playAgainButton = document.getElementById('play-again-btn');
+        const winMessage = document.getElementById('win-message');
+        const finalStats = document.getElementById('final-stats');
+        const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+        
+        // Fungsi untuk memformat waktu
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+        
+        // Fungsi untuk memulai timer
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timer = 0;
+            timerElement.textContent = formatTime(gameState.timer);
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer++;
+                timerElement.textContent = formatTime(gameState.timer);
+            }, 1000);
+        }
+        
+        // Fungsi untuk menghentikan timer
+        function stopTimer() {
+            clearInterval(gameState.timerInterval);
+        }
+        
+        // Fungsi untuk membuat kartu
+        function createCards() {
+            gameBoard.innerHTML = '';
+            gameState.cards = [];
+            gameState.flippedCards = [];
+            gameState.matchedPairs = 0;
+            gameState.moves = 0;
+            
+            movesElement.textContent = gameState.moves;
+            matchesElement.textContent = `${gameState.matchedPairs} / ${gameConfig[gameState.difficulty].totalPairs}`;
+            
+            const config = gameConfig[gameState.difficulty];
+            const totalCards = config.rows * config.cols;
+            const totalPairs = config.totalPairs;
+            
+            // Pilih gambar acak dari set yang dipilih
+            const availableImages = [...imageSets[gameState.currentImageSet]];
+            const selectedImages = [];
+            
+            for (let i = 0; i < totalPairs; i++) {
+                const randomIndex = Math.floor(Math.random() * availableImages.length);
+                selectedImages.push(availableImages[randomIndex]);
+                // Hapus gambar yang sudah dipilih untuk menghindari duplikasi
+                availableImages.splice(randomIndex, 1);
+            }
+            
+            // Buat pasangan
+            const cardValues = [...selectedImages, ...selectedImages];
+            
+            // Acak urutan kartu
+            for (let i = cardValues.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardValues[i], cardValues[j]] = [cardValues[j], cardValues[i]];
+            }
+            
+            // Atur grid game board
+            gameBoard.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+            
+            // Buat elemen kartu
+            for (let i = 0; i < totalCards; i++) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.index = i;
+                card.dataset.value = cardValues[i] || '';
+                
+                const cardFront = document.createElement('div');
+                cardFront.className = 'card-front';
+                
+                // Gunakan emoji sebagai gambar
+                const cardImage = document.createElement('div');
+                cardImage.style.fontSize = '3rem';
+                cardImage.textContent = cardValues[i] || '';
+                cardFront.appendChild(cardImage);
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.innerHTML = '<i class="fas fa-question"></i>';
+                
+                card.appendChild(cardFront);
+                card.appendChild(cardBack);
+                
+                card.addEventListener('click', () => flipCard(card));
+                
+                gameBoard.appendChild(card);
+                gameState.cards.push({
+                    element: card,
+                    value: cardValues[i],
+                    flipped: false,
+                    matched: false
+                });
+            }
+            
+            // Jika total kartu ganjil, sembunyikan kartu terakhir
+            if (totalCards % 2 !== 0) {
+                const lastCard = gameState.cards[gameState.cards.length - 1];
+                lastCard.element.style.visibility = 'hidden';
+                lastCard.matched = true;
+            }
+        }
+        
+        // Fungsi untuk membalik kartu
+        function flipCard(cardElement) {
+            if (!gameState.gameStarted || gameState.gameCompleted) return;
+            
+            const cardIndex = parseInt(cardElement.dataset.index);
+            const card = gameState.cards[cardIndex];
+            
+            // Jika kartu sudah terbuka atau sudah cocok, abaikan
+            if (card.flipped || card.matched || gameState.flippedCards.length >= 2) return;
+            
+            // Balik kartu
+            card.element.classList.add('flipped');
+            card.flipped = true;
+            gameState.flippedCards.push(card);
+            
+            // Jika dua kartu terbuka, periksa kecocokan
+            if (gameState.flippedCards.length === 2) {
+                gameState.moves++;
+                movesElement.textContent = gameState.moves;
+                
+                const [card1, card2] = gameState.flippedCards;
+                
+                if (card1.value === card2.value) {
+                    // Kartu cocok
+                    card1.matched = true;
+                    card2.matched = true;
+                    
+                    gameState.matchedPairs++;
+                    matchesElement.textContent = `${gameState.matchedPairs} / ${gameConfig[gameState.difficulty].totalPairs}`;
+                    
+                    // Tandai kartu sebagai cocok
+                    card1.element.classList.add('matched');
+                    card2.element.classList.add('matched');
+                    
+                    gameState.flippedCards = [];
+                    
+                    // Periksa apakah game selesai
+                    if (gameState.matchedPairs === gameConfig[gameState.difficulty].totalPairs) {
+                        finishGame();
+                    }
+                } else {
+                    // Kartu tidak cocok, tunggu sebentar lalu balik kembali
+                    setTimeout(() => {
+                        card1.element.classList.remove('flipped');
+                        card2.element.classList.remove('flipped');
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        gameState.flippedCards = [];
+                    }, 1000);
+                }
+            }
+        }
+        
+        // Fungsi untuk memulai game
+        function startGame() {
+            if (gameState.gameStarted) return;
+            
+            gameState.gameStarted = true;
+            gameState.gameCompleted = false;
+            
+            startTimer();
+            startButton.innerHTML = '<i class="fas fa-pause"></i> Jeda';
+            startButton.classList.add('btn-danger');
+            startButton.classList.remove('btn-primary');
+            
+            // Balik semua kartu untuk sementara, lalu tutup
+            gameState.cards.forEach(card => {
+                card.element.classList.add('flipped');
+                card.flipped = true;
+            });
+            
+            setTimeout(() => {
+                gameState.cards.forEach(card => {
+                    if (!card.matched) {
+                        card.element.classList.remove('flipped');
+                        card.flipped = false;
+                    }
+                });
+            }, 2000);
+        }
+        
+        // Fungsi untuk menjeda game
+        function pauseGame() {
+            if (!gameState.gameStarted || gameState.gameCompleted) return;
+            
+            gameState.gameStarted = false;
+            stopTimer();
+            startButton.innerHTML = '<i class="fas fa-play"></i> Lanjutkan';
+            startButton.classList.remove('btn-danger');
+            startButton.classList.add('btn-primary');
+        }
+        
+        // Fungsi untuk merestart game (level yang sama)
+        function restartGame() {
+            stopTimer();
+            gameState.gameStarted = false;
+            gameState.gameCompleted = false;
+            
+            startButton.innerHTML = '<i class="fas fa-play"></i> Mulai Permainan';
+            startButton.classList.remove('btn-danger');
+            startButton.classList.add('btn-primary');
+            
+            createCards();
+            timerElement.textContent = '00:00';
+            winMessage.classList.remove('active');
+        }
+        
+        // Fungsi untuk mereset game sepenuhnya
+        function resetGame() {
+            stopTimer();
+            gameState.gameStarted = false;
+            gameState.gameCompleted = false;
+            gameState.difficulty = 'easy';
+            
+            // Reset tombol kesulitan
+            difficultyButtons.forEach(btn => {
+                if (btn.dataset.level === 'easy') {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            startButton.innerHTML = '<i class="fas fa-play"></i> Mulai Permainan';
+            startButton.classList.remove('btn-danger');
+            startButton.classList.add('btn-primary');
+            
+            createCards();
+            timerElement.textContent = '00:00';
+            winMessage.classList.remove('active');
+        }
+        
+        // Fungsi untuk menyelesaikan game
+        function finishGame() {
+            gameState.gameCompleted = true;
+            stopTimer();
+            
+            finalStats.textContent = `Anda menyelesaikan permainan dalam ${formatTime(gameState.timer)} dengan ${gameState.moves} gerakan!`;
+            
+            setTimeout(() => {
+                winMessage.classList.add('active');
+            }, 1000);
+        }
+        
+        // Fungsi untuk mengubah tingkat kesulitan
+        function changeDifficulty(level) {
+            if (gameState.gameStarted) {
+                if (!confirm("Mengubah tingkat kesulitan akan mengulang permainan. Lanjutkan?")) {
+                    return;
+                }
+            }
+            
+            gameState.difficulty = level;
+            
+            // Update tombol aktif
+            difficultyButtons.forEach(btn => {
+                if (btn.dataset.level === level) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            restartGame();
+        }
+        
+        // Event listeners
+        startButton.addEventListener('click', () => {
+            if (!gameState.gameStarted) {
+                startGame();
+            } else {
+                pauseGame();
+            }
+        });
+        
+        restartButton.addEventListener('click', restartGame);
+        resetButton.addEventListener('click', resetGame);
+        playAgainButton.addEventListener('click', () => {
+            winMessage.classList.remove('active');
+            restartGame();
+        });
+        
+        difficultyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                changeDifficulty(button.dataset.level);
+            });
+        });
+        
+        // Inisialisasi game
+        createCards();
+        
+        // Tambahkan event listener untuk mengganti set gambar
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageSetButtons = document.createElement('div');
+            imageSetButtons.className = 'difficulty-selector';
+            imageSetButtons.innerHTML = `
+                <button class="difficulty-btn active" data-set="animals">Hewan</button>
+                <button class="difficulty-btn" data-set="fruits">Buah-buahan</button>
+                <button class="difficulty-btn" data-set="objects">Benda</button>
+            `;
+            
+            document.querySelector('.difficulty-selector').after(imageSetButtons);
+            
+            // Event listener untuk tombol set gambar
+            document.querySelectorAll('[data-set]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const set = this.dataset.set;
+                    
+                    // Update tombol aktif
+                    document.querySelectorAll('[data-set]').forEach(b => {
+                        if (b.dataset.set === set) {
+                            b.classList.add('active');
+                        } else {
+                            b.classList.remove('active');
+                        }
+                    });
+                    
+                    // Ubah set gambar dan restart game
+                    gameState.currentImageSet = set;
+                    restartGame();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
